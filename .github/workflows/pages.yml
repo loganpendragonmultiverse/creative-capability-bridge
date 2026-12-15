@@ -4,26 +4,82 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with: { node-version: 24 }
+      - run: npm run test
+      - run: npm run check
       - run: npm run build
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with: { path: dist/site }
-      - name: Deploy
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
+      - name: Record the exact site build
+        run: |
+          set -eu
+          test -s dist/site/index.html
+          printf '%s:%s:%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > dist/site/forge-build.txt
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        id: upload
+        with:
+          path: dist/site
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Wait for the uploaded site to appear in the run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_ID: ${{ steps.upload.outputs.artifact_id }}
+          SITE: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -eu
+          test -n "$EXPECTED_ID"
+          for delay in 1 2 4 8 16 32; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$SITE" \
+              --jq '.artifacts[] | select(.expired == false) | .id' | grep -Fxq "$EXPECTED_ID"; then
+              exit 0
+            fi
+            sleep "$delay"
+          done
+          echo "::error::The uploaded Pages artifact did not become visible in time"
+          exit 1
+      - name: Refuse to publish a superseded build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA" || {
+            echo "::error::Main changed or is unavailable. Deploy from the current revision."
+            exit 1
+          }
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
         id: deployment
-        uses: actions/deploy-pages@v5
-
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Check live HTML and revision
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -eu
+          test -n "$SITE_URL"
+          base="${SITE_URL%/}/"
+          for delay in 2 4 8 16 32 64; do
+            if curl -fsSL --max-time 15 "${base}forge-build.txt?check=$GITHUB_RUN_ID-$delay" -o "$RUNNER_TEMP/build" &&
+               cmp -s dist/site/forge-build.txt "$RUNNER_TEMP/build" &&
+               curl -fsSL --max-time 20 "${base}?check=$GITHUB_RUN_ID-$delay" -o "$RUNNER_TEMP/home" &&
+               cmp -s dist/site/index.html "$RUNNER_TEMP/home"; then
+              echo "Verified $GITHUB_SHA at $base" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep "$delay"
+          done
+          echo "::error::The live HTML or build identifier differs from the deployment at $base"
+          exit 1
