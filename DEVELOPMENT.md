@@ -76,3 +76,7 @@ Keep historical measured matrices unchanged. Manifests list exact measured versi
 ## 1.7.0 multi-document pipeline review
 
 Preflight builds the declared file graph and reports deferred evidence for generated inputs. Execution checks the full file graph before starting. Native execution retains per-step transactions, so completed steps are available if later native work fails.
+
+## 1.7.0 verification
+
+Check pipeline preflight and collisions with pytest and run npm test for the site.

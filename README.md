@@ -304,3 +304,7 @@ The builder imports a local plan up to 1 MiB, validates before replacing the que
 ## PNG export (1.6.0)
 
 A separate strict export job supports static SVG → PNG through Inkscape with read-only preflight, requested canvas dimensions, collision refusal and hash receipts. It rejects external resources, scripts, CSS and unsupported SVG constructs before native execution. See [the export contract](docs/export-contract.md) for the exact schema and limits. Existing document-plan protocol and native editable outputs remain unchanged.
+
+## Release 1.7.0
+
+Check pipeline file dependencies and output collisions before writing files. Support cryptography 50 and 51.

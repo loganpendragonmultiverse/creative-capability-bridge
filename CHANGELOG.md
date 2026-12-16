@@ -1,6 +1,8 @@
 # Changelog
 
-## [1.7.0] - 2026-11-16
+## [1.7.0] - 2026-12-16
+
+- Support cryptography 50 and 51.
 
 - Add read-only pipeline preflight with ordered per-step diagnostics, input dependency checks and output and receipt collision detection.
 - Check pipeline paths before execution writes its first file, and disallow step IDs that could escape the receipt directory.
