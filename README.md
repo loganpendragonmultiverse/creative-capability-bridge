@@ -1,5 +1,11 @@
 # Creative Capability Bridge
 
+## Rehearse an application upgrade
+
+Run `ccb rehearse before` on the current installation. After upgrading, run `ccb rehearse after --baseline before/snapshot.json` and open `after/review.html`. Supply trusted executable paths with `--blender`, `--gimp` and `--inkscape` when needed. Each destination must be new.
+
+The dashboard compares adapter checks and exact observed application versions. Each application gets a temporary document. Blender tests text and object transforms, GIMP checks saved text and offsets, and Inkscape renders a fixed SVG card with text, fills and geometry. The offline dashboard highlights changed pixels between those two Inkscape renders. A visual difference is a reason to inspect fonts and layout. Native GIMP and Blender pixel matching is outside this check. No project assets are required. Exit 1 means at least one adapter needs review, including unavailable applications. Exit 2 indicates an invalid request.
+
 [![CI](https://github.com/loganpendragonmultiverse/creative-capability-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/loganpendragonmultiverse/creative-capability-bridge/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/loganpendragonmultiverse/creative-capability-bridge/actions/workflows/codeql.yml/badge.svg)](https://github.com/loganpendragonmultiverse/creative-capability-bridge/actions/workflows/codeql.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-17201d.svg)](LICENSE)

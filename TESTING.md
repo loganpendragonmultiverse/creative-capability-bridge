@@ -1,5 +1,7 @@
 # Testing
 
+Run `pytest tests/test_rehearsal.py --no-cov` to check baseline parsing, render regressions and output refusal. For native acceptance run `ccb rehearse first`, then `ccb rehearse second --baseline first/snapshot.json`. Open the second report locally, check version rows and compare the PNGs. Keep the application and font versions alongside the result.
+
 Use the complete gates in [docs/testing.md](docs/testing.md) and DEVELOPMENT.md.
 
 ## Version 1.4.0: reviewed improvements
