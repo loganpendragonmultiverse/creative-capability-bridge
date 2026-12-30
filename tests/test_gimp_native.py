@@ -46,7 +46,9 @@ def test_gimp_native_saved_text_transforms_and_guards(tmp_path: Path) -> None:
         original = path.read_bytes()
         result = inspect_document(path, executable=adapter.executable)["objects"]
         assert path.read_bytes() == original
-        return next(item for item in result if item["id"] == "title")
+        title = next(item for item in result if item["id"] == "title")
+        assert isinstance(title, dict)
+        return title
 
     source = execute(
         "created.xcf",
