@@ -35,6 +35,7 @@ from .receipts import (
     verify_receipt,
     write_receipt,
 )
+from .rehearsal import rehearse
 from .review_tools import compare_plans, preflight
 from .schema import ADAPTERS, Plan, PlanError, load_plan
 from .signing import generate_keypair, sign_payload
@@ -183,6 +184,14 @@ def parser() -> argparse.ArgumentParser:
         "conformance-fixtures", help="Write new transform/pivot/round-trip fixture plans."
     )
     fixtures.add_argument("directory", type=Path)
+    rehearsal = subcommands.add_parser(
+        "rehearse",
+        help="Test installed adapters and compare a reference render against an earlier snapshot.",
+    )
+    rehearsal.add_argument("directory", type=Path)
+    rehearsal.add_argument("--baseline", type=Path)
+    for application in ADAPTERS:
+        rehearsal.add_argument("--" + application)
     matrix = subcommands.add_parser(
         "conformance-matrix", help="Run version-scoped conformance checks."
     )
@@ -271,6 +280,14 @@ def _dispatch(args: argparse.Namespace) -> int:
     if args.command == "conformance-fixtures":
         _print(generate_fixtures(args.directory))
         return 0
+    if args.command == "rehearse":
+        review = rehearse(
+            args.directory,
+            args.baseline,
+            {name: getattr(args, name) for name in ADAPTERS if getattr(args, name)},
+        )
+        _print(review)
+        return 0 if all(row["verified"] for row in review["apps"].values()) else 1
     if args.command == "conformance-matrix":
         report = run_matrix(
             args.native, {name: getattr(args, name) for name in ADAPTERS if getattr(args, name)}
