@@ -32,3 +32,7 @@ Build docker build -t ccb-gimp-native -f tools/native-gimp.Dockerfile tools or i
 ## 1.7.0 pipeline acceptance
 
 Test a two-step pipeline with a generated input, an undeclared dependency, and an existing second-step output. Confirm read-only preflight and confirm a blocked execution leaves the first output absent.
+
+## 1.8.0 rehearsal acceptance
+
+Run `pytest tests/test_rehearsal.py --no-cov` for the focused checks, then run the full coverage suite. Use two new directories for the before and after commands in the README. Check missing applications, an invalid baseline and refusal to overwrite an existing directory. Review Inkscape pixel differences in a browser and inspect Blender and GIMP results separately.

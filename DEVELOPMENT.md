@@ -80,3 +80,7 @@ Preflight builds the declared file graph and reports deferred evidence for gener
 ## 1.7.0 verification
 
 Check pipeline preflight and collisions with pytest and run npm test for the site.
+
+## 1.8.0 upgrade rehearsals
+
+Keep disposable native checks in the conformance matrix. The rehearsal module records application versions, validates the baseline and writes an offline report. When changing the SVG reference fixture, treat the resulting fixture hash as a compatibility boundary. Keep original documents outside the rehearsal directory.
