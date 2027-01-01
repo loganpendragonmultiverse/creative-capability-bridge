@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.8.0] - 2027-01-01
+
+- Rehearse upgrades with disposable Blender, GIMP and Inkscape fixtures. Record installed versions and native check results.
+- Compare a saved snapshot with the current environment in a local HTML report. Review changed pixels in the Inkscape card alongside adapter results and recovery guidance.
+
 ## [1.7.0] - 2026-12-16
 
 - Support cryptography 50 and 51.

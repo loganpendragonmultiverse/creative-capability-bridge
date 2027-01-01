@@ -28,3 +28,7 @@ CI uploads `verified-version-matrix` after its required native tests. It contain
 GIMP inspection now decodes layer identifiers and text without using tab/newline content as record separators. Native calls use a fresh instance and terminate after their batch; inspection treats two offset return values as a list. Missing requested font resources fail explicitly; omitted fonts use GIMP context defaults. Partial position updates preserve the other axis. The required GIMP gate measures saved text creation/update, offsets and nonuniform dimensions. Rotation, arbitrary XCF fidelity and other operating systems remain outside that acceptance. Image/package versions are measured at execution time; the Docker recipe is a setup recipe, not a pinned application-version promise.
 
 [Measured 1.6.1 GIMP evidence](verified-gimp-native-1.6.1.json) records GIMP 3.2.2 on Linux Ubuntu 26.04 in an isolated nonroot container, including real saved-XCF acceptance and native conformance. It does not cover GIMP 3.0/3.1, arbitrary XCF files, Windows/macOS, rotation accuracy or pixel fidelity. Historical 1.4.0 evidence is retained unchanged.
+
+## Upgrade rehearsal in 1.8.0
+
+A snapshot describes the installed application builds and their disposable test documents. Inkscape comparison uses a fixed 400 × 180 SVG card. A changed font or rendering environment can affect pixel results. Blender and GIMP report document properties. Recheck a copy of your own project before upgrading a production workflow.
